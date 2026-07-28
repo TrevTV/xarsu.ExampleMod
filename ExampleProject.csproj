@@ -1,0 +1,54 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PublishAot>true</PublishAot>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RestoreAdditionalProjectSources>
+    	https://nuget.trev.app/v3/index.json
+    </RestoreAdditionalProjectSources>
+  </PropertyGroup>
+
+  <!-- forces constants while designing -->
+  <PropertyGroup Condition="'$(DesignTimeBuild)' == 'true'">
+	  <DefineConstants>$(DefineConstants);ANDROID;WINDOWS</DefineConstants>
+  </PropertyGroup>
+
+  <!-- linux-bionic specific settings -->
+  <Import Condition="'$(RuntimeIdentifier.StartsWith(`linux-bionic-`))' == 'true'" Project="BionicNativeAot.targets" />
+  <Target Condition="'$(RuntimeIdentifier.StartsWith(`linux-bionic-`))' == 'true'" Name="RenameBinaryBionic" AfterTargets="Publish">
+    <Move SourceFiles="$(PublishDir)/$(TargetName).so" DestinationFiles="$(PublishDir)/libexamplemod.so" />
+  </Target>
+
+  <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-bionic-`))' == 'true'">
+	  <DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
+  </PropertyGroup>
+	
+  <!-- linux (including bionic) specific settings -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`linux-`))' == 'true'">
+    <LinkStandardCPlusPlusLibrary>true</LinkStandardCPlusPlusLibrary>
+  </PropertyGroup>
+	
+  <!-- Windows specific settings -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier.StartsWith(`win-`))' == 'true'">
+	<DefineConstants>$(DefineConstants);WINDOWS</DefineConstants>
+  </PropertyGroup>
+	
+  <Target Condition="'$(RuntimeIdentifier.StartsWith(`win-`))' == 'true'" Name="RenameBinaryWindows" AfterTargets="Publish">
+   	<Move SourceFiles="$(PublishDir)/$(TargetName).dll" DestinationFiles="$(PublishDir)/examplemod.dll" />
+  </Target>
+
+  <ItemGroup>
+    <NativeLibrary Include="Deps/$(RuntimeIdentifier)/$(LibPrefix)dobby$(LibExt)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xarsu.HookGenerator" Version="0.0.0-ci.*" />
+    <PackageReference Include="xarsu.Reference" Version="0.0.0-ci.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+  </ItemGroup>
+</Project>
